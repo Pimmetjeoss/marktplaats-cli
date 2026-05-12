@@ -253,14 +253,45 @@ func resolveLocal(ctx context.Context, resourceType string, isList bool, path st
 	parts := strings.Split(strings.TrimRight(path, "/"), "/")
 	id := parts[len(parts)-1]
 
+	// Search-style endpoints (e.g. /lrp/api/search) get framed as "get-by-ID"
+	// where the synthesized "ID" is actually a path segment like "search".
+	// A naive "ID not found" message is misleading — the user almost certainly
+	// wants list/search semantics here. Detect the common search/list-segment
+	// shapes and surface an actionable error before the SQL lookup runs.
+	if isSearchPathSegment(id) {
+		return nil, DataProvenance{}, fmt.Errorf(
+			"the %q endpoint is a search/list endpoint (path %s); "+
+				"--data-source local requires a specific record ID or a populated local store.\n"+
+				"  - Populate the store first: marktplaats-pp-cli sync --resources %s\n"+
+				"    then re-run your query against local data, or\n"+
+				"  - Use --data-source live (the default) to hit the API directly",
+			resourceType, path, resourceType)
+	}
+
 	item, err := db.Get(resourceType, id)
 	if err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
-			return nil, DataProvenance{}, fmt.Errorf("resource %q with ID %q not found in local store. Run 'marktplaats-pp-cli sync' first", resourceType, id)
+			return nil, DataProvenance{}, fmt.Errorf(
+				"resource %q with ID %q not found in local store.\n"+
+					"  - If you meant to search/list, drop the ID and run with --data-source live (default), or\n"+
+					"  - Populate the store first: marktplaats-pp-cli sync --resources %s",
+				resourceType, id, resourceType)
 		}
 		return nil, DataProvenance{}, fmt.Errorf("querying local store: %w", err)
 	}
 	return item, prov, nil
+}
+
+// isSearchPathSegment reports whether a path segment used as a synthesized ID
+// is actually a search/list verb rather than a real record identifier. These
+// names come up when a list endpoint is registered with isList=false (e.g.,
+// Marktplaats's /lrp/api/search).
+func isSearchPathSegment(seg string) bool {
+	switch strings.ToLower(seg) {
+	case "search", "list", "query", "find", "lookup":
+		return true
+	}
+	return false
 }
 
 // Ensure time import is used (compilation guard).

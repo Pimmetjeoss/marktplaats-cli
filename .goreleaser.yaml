@@ -9,7 +9,7 @@ builds:
     env:
       - CGO_ENABLED=0
     ldflags:
-      - -s -w -X marktplaats-pp-cli/internal/cli.version={{ .Version }}
+      - -s -w -X github.com/Pimmetjeoss/marktplaats-cli/internal/cli.version={{ .Version }}
     targets:
       - darwin_amd64
       - darwin_arm64
@@ -39,13 +39,3 @@ archives:
         formats: [zip]
 checksum:
   name_template: checksums.txt
-brews:
-  - name: marktplaats-pp-cli
-    repository:
-      owner: pimmetjeoss
-      name: homebrew-tap
-    homepage: "https://github.com/pimmetjeoss/marktplaats-pp-cli"
-    description: "Search Marktplaats with filters, persist results locally, and watch saved searches for new listings and price drops..."
-    install: |
-      bin.install "marktplaats-pp-cli"
-      bin.install "marktplaats-pp-mcp"

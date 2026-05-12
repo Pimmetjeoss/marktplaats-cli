@@ -55,6 +55,19 @@ native streaming instead of polling.`,
 				return fmt.Errorf("resource name required (e.g., 'tail messages')")
 			}
 
+			// Marktplaats's "listings" resource is backed by the search endpoint
+			// (/lrp/api/search), not a polling-friendly /listings collection.
+			// The framework's tail polls /<resource>, which would loop on HTTP 404.
+			// Tell the user where to go instead of producing a 404 loop.
+			if isSearchOnlyTailResource(resource) {
+				return fmt.Errorf(
+					"tail does not support search-type endpoints; "+
+						"the %q resource is backed by a search endpoint with no pollable collection path.\n"+
+						"  - For saved-watch diffs, use: marktplaats-pp-cli new\n"+
+						"  - For a one-shot refresh of the local store, use: marktplaats-pp-cli sync --resources %s",
+					resource, resource)
+			}
+
 			c, err := flags.newClient()
 			if err != nil {
 				return err
@@ -106,6 +119,18 @@ func tailKnownResources() []string {
 	return []string{
 		"listings",
 	}
+}
+
+// isSearchOnlyTailResource reports whether the named resource is backed by a
+// search-style endpoint (e.g. Marktplaats /lrp/api/search) with no pollable
+// /<resource> collection path. The framework's tail loop would otherwise
+// 404-loop forever against the wrong path.
+func isSearchOnlyTailResource(resource string) bool {
+	switch resource {
+	case "listings":
+		return true
+	}
+	return false
 }
 
 func fetchAndEmit(c interface {

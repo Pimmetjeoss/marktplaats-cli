@@ -64,6 +64,21 @@ func Execute() error {
 		// Extract the flag name from the error message (e.g., "unknown flag: --foob")
 		if idx := strings.Index(msg, "unknown flag: "); idx >= 0 {
 			flagStr := strings.TrimSpace(msg[idx+len("unknown flag: "):])
+			rawFlag := strings.TrimLeft(flagStr, "-")
+			// If the unknown flag is actually defined on some subcommand,
+			// "profile save" (and any other root-context command) won't see
+			// it because Cobra only resolves flags against the current
+			// command's flag set. Profiles only capture *global* flags, so
+			// surface a clearer, actionable hint instead of cobra's bare
+			// "unknown flag" message.
+			if owner := findFlagOwner(rootCmd, rawFlag); owner != "" && isProfileSaveInvocation(os.Args) {
+				return fmt.Errorf(
+					"%w\nhint: --%s is defined on the %q subcommand, not on the root or on `profile save`.\n"+
+						"      Profiles only capture *global* (persistent root) flags — subcommand-specific flags can't be saved this way.\n"+
+						"      Workaround: define a shell alias for fixed presets, e.g.:\n"+
+						"          alias mp-near='marktplaats-pp-cli %s --%s 1011AA'",
+					err, rawFlag, owner, owner, rawFlag)
+			}
 			if suggestion := suggestFlag(flagStr, rootCmd); suggestion != "" {
 				return fmt.Errorf("%w\nhint: did you mean --%s?", err, suggestion)
 			}
@@ -240,6 +255,57 @@ func (f *rootFlags) printTable(w *cobra.Command, headers []string, rows [][]stri
 		fmt.Fprintln(tw, line)
 	}
 	return tw.Flush()
+}
+
+// findFlagOwner walks the command tree and returns the name of the first
+// subcommand that defines a flag with the given name in its *local* flag set
+// (i.e. not inherited from the root). Returns "" when no subcommand owns it.
+// Used to upgrade Cobra's "unknown flag" error with a hint about where the
+// flag actually lives.
+func findFlagOwner(root *cobra.Command, name string) string {
+	if name == "" {
+		return ""
+	}
+	var walk func(c *cobra.Command) string
+	walk = func(c *cobra.Command) string {
+		if c != root {
+			if f := c.Flags().Lookup(name); f != nil {
+				// Ensure it's a *local* flag — not an inherited persistent root flag.
+				if pf := root.PersistentFlags().Lookup(name); pf == nil {
+					return c.Name()
+				}
+			}
+		}
+		for _, sub := range c.Commands() {
+			if owner := walk(sub); owner != "" {
+				return owner
+			}
+		}
+		return ""
+	}
+	return walk(root)
+}
+
+// isProfileSaveInvocation reports whether os.Args looks like a `profile save`
+// invocation. We only tighten the unknown-flag hint for this path so we don't
+// regress error messages on other commands where the suggestFlag fallback is
+// more useful.
+func isProfileSaveInvocation(args []string) bool {
+	sawProfile := false
+	for _, a := range args[1:] {
+		if strings.HasPrefix(a, "-") {
+			continue
+		}
+		if !sawProfile {
+			if a == "profile" {
+				sawProfile = true
+				continue
+			}
+			return false
+		}
+		return a == "save"
+	}
+	return false
 }
 
 func newVersionCliCmd() *cobra.Command {
