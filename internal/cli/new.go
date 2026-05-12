@@ -34,10 +34,10 @@ func newNewCmd(flags *rootFlags) *cobra.Command {
 	var limit int
 	var noUpdate bool
 	cmd := &cobra.Command{
-		Use:   "new",
-		Short: "Show listings first observed since the previous run of saved watches",
-		Long:  "Syncs every saved watch against Marktplaats, then reports listings whose itemId was not seen in any previous run. After reporting, marks the new ids as seen so the next 'new' run starts from a fresh baseline. Combine with `--no-update` to peek without advancing the cursor.",
-		Example: "  marktplaats-pp-cli new --json --select watch_query,title,price_cents,vip_url",
+		Use:         "new",
+		Short:       "Show listings first observed since the previous run of saved watches",
+		Long:        "Syncs every saved watch against Marktplaats, then reports listings whose itemId was not seen in any previous run. After reporting, marks the new ids as seen so the next 'new' run starts from a fresh baseline. Combine with `--no-update` to peek without advancing the cursor.",
+		Example:     "  marktplaats-pp-cli new --json --select watch_query,title,price_cents,vip_url",
 		Annotations: map[string]string{"pp:hand-authored": "true", "mcp:read-only": "false"},
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if dryRunOK(flags) {
@@ -130,9 +130,9 @@ type searchItem struct {
 func parseSearchPayload(data json.RawMessage) (map[string]any, []searchItem) {
 	var resp struct {
 		Listings []struct {
-			ItemID      string `json:"itemId"`
-			Title       string `json:"title"`
-			PriceInfo   struct {
+			ItemID    string `json:"itemId"`
+			Title     string `json:"title"`
+			PriceInfo struct {
 				PriceCents int    `json:"priceCents"`
 				PriceType  string `json:"priceType"`
 			} `json:"priceInfo"`

@@ -81,12 +81,12 @@ func newWatchCmd(flags *rootFlags) *cobra.Command {
 	var priceFrom, priceTo, distanceMeters int
 	var postcode, sortBy, sortOrder, l1, l2 string
 	cmd := &cobra.Command{
-		Use:   "watch <query>",
-		Short: "Save a Marktplaats search so 'sync' (via 'new') will rerun it",
-		Long:  "Save a search query plus filters as a watch. Run 'marktplaats-pp-cli new' to sync all watches and report listings that appeared since the last run. Watches live in ~/.config/marktplaats-pp-cli/watches.json.",
-		Example: "  marktplaats-pp-cli watch \"vintage cannondale\" --price-to 50000\n  marktplaats-pp-cli watch fiets --postcode 1011AA --distance-meters 25000 --label \"amsterdam-fietsen\"",
+		Use:         "watch <query>",
+		Short:       "Save a Marktplaats search so 'sync' (via 'new') will rerun it",
+		Long:        "Save a search query plus filters as a watch. Run 'marktplaats-pp-cli new' to sync all watches and report listings that appeared since the last run. Watches live in ~/.config/marktplaats-pp-cli/watches.json.",
+		Example:     "  marktplaats-pp-cli watch \"vintage cannondale\" --price-to 50000\n  marktplaats-pp-cli watch fiets --postcode 1011AA --distance-meters 25000 --label \"amsterdam-fietsen\"",
 		Annotations: map[string]string{"pp:hand-authored": "true"},
-		Args: cobra.MinimumNArgs(0),
+		Args:        cobra.MinimumNArgs(0),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if len(args) == 0 {
 				return cmd.Help()
@@ -153,9 +153,9 @@ func newWatchCmd(flags *rootFlags) *cobra.Command {
 
 func newWatchesCmd(flags *rootFlags) *cobra.Command {
 	cmd := &cobra.Command{
-		Use:   "watches",
-		Short: "List saved Marktplaats watches",
-		Example: "  marktplaats-pp-cli watches --json",
+		Use:         "watches",
+		Short:       "List saved Marktplaats watches",
+		Example:     "  marktplaats-pp-cli watches --json",
 		Annotations: map[string]string{"pp:hand-authored": "true", "mcp:read-only": "true"},
 		RunE: func(cmd *cobra.Command, args []string) error {
 			s, err := loadWatches()
@@ -171,11 +171,11 @@ func newWatchesCmd(flags *rootFlags) *cobra.Command {
 
 func newUnwatchCmd(flags *rootFlags) *cobra.Command {
 	cmd := &cobra.Command{
-		Use:   "unwatch <watch-id>",
-		Short: "Remove a saved Marktplaats watch by id",
-		Example: "  marktplaats-pp-cli unwatch 3",
+		Use:         "unwatch <watch-id>",
+		Short:       "Remove a saved Marktplaats watch by id",
+		Example:     "  marktplaats-pp-cli unwatch 3",
 		Annotations: map[string]string{"pp:hand-authored": "true"},
-		Args: cobra.MinimumNArgs(0),
+		Args:        cobra.MinimumNArgs(0),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if len(args) == 0 {
 				return cmd.Help()

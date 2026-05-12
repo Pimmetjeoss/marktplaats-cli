@@ -3,5 +3,25 @@
   "generated_at": "2026-05-12T19:15:21.0295636Z",
   "printing_press_version": "4.3.0",
   "api_name": "marktplaats",
-  "cli_name": "marktplaats-pp-cli"
+  "cli_name": "marktplaats-pp-cli",
+  "run_id": "20260511-230428",
+  "printer": "Pimmetjeoss",
+  "printer_name": "Pimmetjeoss",
+  "novel_features": [
+    {
+      "name": "Saved watches",
+      "command": "watch",
+      "description": "Save a search query plus filters as a named watch so 'new' can rerun it later."
+    },
+    {
+      "name": "What's new since last sync",
+      "command": "new",
+      "description": "Sync every saved watch and report listings whose itemId has not been observed in any previous run."
+    },
+    {
+      "name": "Listing detail via embedded JSON",
+      "command": "detail",
+      "description": "Fetch a single listing's VIP page and extract the full JSON payload embedded in window.__CONFIG__."
+    }
+  ]
 }

@@ -79,9 +79,9 @@ Accepts either:
   * A bare itemId (e.g. m1234567890) — the CLI then has to guess the slug, which fails for many items; prefer the vipUrl form returned by 'listings'.
 
 The result is the embedded payload trimmed to the listing object so '--select' works on dotted paths like 'title' or 'attributes'.`,
-		Example: "  marktplaats-pp-cli detail /v/fietsen-en-brommers/fietsen-dames-damesfietsen/m2397673689-partij-2e-hands-fietsen-inruil-fietsen --json --select title,priceCents,description",
+		Example:     "  marktplaats-pp-cli detail /v/fietsen-en-brommers/fietsen-dames-damesfietsen/m2397673689-partij-2e-hands-fietsen-inruil-fietsen --json --select title,priceCents,description",
 		Annotations: map[string]string{"pp:hand-authored": "true", "mcp:read-only": "true"},
-		Args: cobra.MinimumNArgs(0),
+		Args:        cobra.MinimumNArgs(0),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if len(args) == 0 {
 				return cmd.Help()

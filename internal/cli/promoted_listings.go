@@ -26,10 +26,10 @@ func newListingsPromotedCmd(flags *rootFlags) *cobra.Command {
 	var flagViewOptions string
 
 	cmd := &cobra.Command{
-		Use:   "listings",
-		Short: "Search Marktplaats listings by free-text query and filters",
-		Long:  "Shortcut for 'listings list'. Search Marktplaats listings by free-text query and filters",
-		Example: "  marktplaats-pp-cli listings",
+		Use:         "listings",
+		Short:       "Search Marktplaats listings by free-text query and filters",
+		Long:        "Shortcut for 'listings list'. Search Marktplaats listings by free-text query and filters",
+		Example:     "  marktplaats-pp-cli listings",
 		Annotations: map[string]string{"pp:endpoint": "listings.list", "pp:method": "GET", "pp:path": "/lrp/api/search", "mcp:read-only": "true"},
 		RunE: func(cmd *cobra.Command, args []string) error {
 			c, err := flags.newClient()

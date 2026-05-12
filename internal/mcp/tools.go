@@ -12,13 +12,13 @@ import (
 	"strings"
 	"time"
 
-	mcplib "github.com/mark3labs/mcp-go/mcp"
-	"github.com/mark3labs/mcp-go/server"
 	"github.com/Pimmetjeoss/marktplaats-cli/internal/cli"
 	"github.com/Pimmetjeoss/marktplaats-cli/internal/client"
 	"github.com/Pimmetjeoss/marktplaats-cli/internal/config"
 	"github.com/Pimmetjeoss/marktplaats-cli/internal/mcp/cobratree"
 	"github.com/Pimmetjeoss/marktplaats-cli/internal/store"
+	mcplib "github.com/mark3labs/mcp-go/mcp"
+	"github.com/mark3labs/mcp-go/server"
 )
 
 // RegisterTools registers all API operations as MCP tools.
@@ -42,7 +42,7 @@ func RegisterTools(s *server.MCPServer) {
 			mcplib.WithDestructiveHintAnnotation(false),
 			mcplib.WithOpenWorldHintAnnotation(true),
 		),
-		makeAPIHandler("GET", "/lrp/api/search", []mcpParamBinding{{PublicName: "query", WireName: "query", Location: "query"},{PublicName: "limit", WireName: "limit", Location: "query"},{PublicName: "offset", WireName: "offset", Location: "query"},{PublicName: "l1CategoryId", WireName: "l1CategoryId", Location: "query"},{PublicName: "l2CategoryId", WireName: "l2CategoryId", Location: "query"},{PublicName: "postcode", WireName: "postcode", Location: "query"},{PublicName: "distance-meters", WireName: "distanceMeters", Location: "query"},{PublicName: "price-from", WireName: "priceFrom", Location: "query"},{PublicName: "price-to", WireName: "priceTo", Location: "query"},{PublicName: "sort-by", WireName: "sortBy", Location: "query"},{PublicName: "sort-order", WireName: "sortOrder", Location: "query"},{PublicName: "view", WireName: "viewOptions", Location: "query"}, }, []string{ }),
+		makeAPIHandler("GET", "/lrp/api/search", []mcpParamBinding{{PublicName: "query", WireName: "query", Location: "query"}, {PublicName: "limit", WireName: "limit", Location: "query"}, {PublicName: "offset", WireName: "offset", Location: "query"}, {PublicName: "l1CategoryId", WireName: "l1CategoryId", Location: "query"}, {PublicName: "l2CategoryId", WireName: "l2CategoryId", Location: "query"}, {PublicName: "postcode", WireName: "postcode", Location: "query"}, {PublicName: "distance-meters", WireName: "distanceMeters", Location: "query"}, {PublicName: "price-from", WireName: "priceFrom", Location: "query"}, {PublicName: "price-to", WireName: "priceTo", Location: "query"}, {PublicName: "sort-by", WireName: "sortBy", Location: "query"}, {PublicName: "sort-order", WireName: "sortOrder", Location: "query"}, {PublicName: "view", WireName: "viewOptions", Location: "query"}}, []string{}),
 	)
 	// SQL tool — ad-hoc analysis on synced data without API calls
 	s.AddTool(
@@ -224,6 +224,7 @@ func dbPath() string {
 	home, _ := os.UserHomeDir()
 	return filepath.Join(home, ".local", "share", "marktplaats-pp-cli", "data.db")
 }
+
 // Note: MCP tools use their own dbPath() because they are in a separate package (main, not cli).
 // The CLI's defaultDBPath() in the cli package uses the same canonical path.
 
@@ -334,11 +335,11 @@ func handleContext(_ context.Context, _ mcplib.CallToolRequest) (*mcplib.CallToo
 		"tool_surface": "MCP exposes typed endpoint tools plus a runtime mirror of user-facing CLI commands. Endpoint tools keep typed schemas; command-mirror tools shell out to the companion marktplaats-pp-cli binary.",
 		"resources": []map[string]any{
 			{
-				"name": "listings",
+				"name":        "listings",
 				"description": "Public Marktplaats listings searchable by query and filters",
-				"endpoints": []string{"list",  },
-				"syncable": true,
-				"searchable": true,
+				"endpoints":   []string{"list"},
+				"syncable":    true,
+				"searchable":  true,
 			},
 		},
 		"query_tips": []string{
