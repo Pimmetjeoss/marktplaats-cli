@@ -1,0 +1,51 @@
+version: 2
+project_name: marktplaats-pp-cli
+changelog:
+  disable: true
+builds:
+  - id: marktplaats-pp-cli
+    main: ./cmd/marktplaats-pp-cli
+    binary: marktplaats-pp-cli
+    env:
+      - CGO_ENABLED=0
+    ldflags:
+      - -s -w -X marktplaats-pp-cli/internal/cli.version={{ .Version }}
+    targets:
+      - darwin_amd64
+      - darwin_arm64
+      - linux_amd64
+      - linux_arm64
+      - windows_amd64
+      - windows_arm64
+  - id: marktplaats-pp-mcp
+    main: ./cmd/marktplaats-pp-mcp
+    binary: marktplaats-pp-mcp
+    env:
+      - CGO_ENABLED=0
+    ldflags:
+      - -s -w
+    targets:
+      - darwin_amd64
+      - darwin_arm64
+      - linux_amd64
+      - linux_arm64
+      - windows_amd64
+      - windows_arm64
+archives:
+  - formats: [tar.gz]
+    name_template: "{{ .ProjectName }}_{{ .Version }}_{{ .Os }}_{{ .Arch }}"
+    format_overrides:
+      - goos: windows
+        formats: [zip]
+checksum:
+  name_template: checksums.txt
+brews:
+  - name: marktplaats-pp-cli
+    repository:
+      owner: pimmetjeoss
+      name: homebrew-tap
+    homepage: "https://github.com/pimmetjeoss/marktplaats-pp-cli"
+    description: "Search Marktplaats with filters, persist results locally, and watch saved searches for new listings and price drops..."
+    install: |
+      bin.install "marktplaats-pp-cli"
+      bin.install "marktplaats-pp-mcp"

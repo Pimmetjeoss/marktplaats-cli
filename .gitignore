@@ -1,0 +1,19 @@
+# Built binaries
+*.exe
+marktplaats-pp-cli
+marktplaats-pp-mcp
+
+# Test/working state
+*.db
+*.db-journal
+watches.json
+dogfood-results.json
+*.log
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
